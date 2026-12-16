@@ -1,0 +1,85 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>브링키 SNS 진단 키트</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#111114;color:#FAF9F6}header{padding:28px 20px 8px;max-width:980px;margin:auto}.badge{display:inline-block;background:#F5C242;color:#111114;font-weight:800;border-radius:999px;padding:6px 12px;font-size:13px}h1{font-size:clamp(28px,6vw,44px);margin:14px 0 8px;line-height:1.15}.sub{color:#c9c9cf;line-height:1.6}main{max-width:980px;margin:auto;padding:16px 20px 48px}.card{background:#1C1D22;border:1px solid #33343c;border-radius:20px;padding:20px;margin:16px 0}label{display:block;font-size:14px;color:#d8d8de;margin:14px 0 6px}input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #444;background:#111114;color:#fff;font-size:16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:640px){.grid{grid-template-columns:1fr}}.checks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}@media(max-width:640px){.checks{grid-template-columns:1fr}}.check{background:#111114;border:1px solid #333;border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center}.check input{width:auto}button{background:#F5C242;color:#111114;border:0;border-radius:14px;padding:15px 20px;font-weight:900;font-size:17px;width:100%;margin-top:18px;cursor:pointer}.ghost{background:transparent;color:#F5C242;border:1px solid #F5C242}.notice{font-size:13px;color:#aaa;line-height:1.6}.score{font-size:64px;font-weight:900;color:#F5C242}.grade{font-size:22px;font-weight:800}.bar{height:10px;background:#333;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#F5C242}.axis{margin:14px 0}.axis b{display:flex;justify-content:space-between}ul{line-height:1.75;padding-left:20px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{width:auto;padding:10px 14px;font-size:14px}.tabs button.off{background:#333;color:#fff}pre{white-space:pre-wrap;background:#111114;padding:16px;border-radius:14px;line-height:1.65;font-family:inherit}.hidden{display:none}canvas{max-width:340px;width:100%;display:block;margin:auto}
+</style></head><body>
+<header><span class="badge">🔑 BRINGKEY SNS 진단 키트</span><h1>아이디 하나로<br>우리 가게 SNS, 몇 점일까요?</h1><p class="sub">인스타그램·페이스북 계정을 현장에서 바로 진단하고, 급한 일부터 장기 계획까지 정리해 드립니다.</p></header>
+<main>
+<section class="card"><h2>1. 계정 정보</h2><div class="grid">
+<div><label>플랫폼</label><select id="platform"><option>인스타그램</option><option>페이스북</option></select></div>
+<div><label>아이디 / 페이지명</label><input id="account" placeholder="@bring_key"></div>
+<div><label>업종</label><select id="biz"><option>음식점·카페</option><option>미용·뷰티</option><option>숙소·펜션</option><option>소매·쇼핑</option><option>교육·서비스</option><option>기타</option></select></div>
+<div><label>지역</label><input id="region" placeholder="강릉"></div></div>
+<h2 style="margin-top:26px">2. 현장 수치 입력</h2><p class="notice">프로필 화면에서 보이는 숫자를 넣어주세요. 타인 계정의 비공개 인사이트(도달·저장·조회 등)는 플랫폼 정책상 아이디만으로 가져올 수 없어, 공개 수치와 체크리스트로 진단합니다. 계정 주인이 인사이트 숫자를 알려주면 더 정확해집니다.</p>
+<div class="grid">
+<div><label>팔로워 수</label><input id="followers" type="number" min="0" value="8"></div>
+<div><label>전체 게시물 수</label><input id="posts" type="number" min="0" value="20"></div>
+<div><label>최근 30일 게시물 수</label><input id="posts30" type="number" min="0" value="4"></div>
+<div><label>최근 30일 릴스/영상 수</label><input id="reels30" type="number" min="0" value="1"></div>
+<div><label>최근 게시물 평균 좋아요</label><input id="likes" type="number" min="0" value="5"></div>
+<div><label>최근 게시물 평균 댓글</label><input id="comments" type="number" min="0" value="1"></div>
+<div><label>마지막 게시 후 지난 일수</label><input id="lastDays" type="number" min="0" value="3"></div>
+<div><label>프로필 링크 클릭 유도 문구</label><select id="cta"><option value="0">없음</option><option value="1">있음</option></select></div></div>
+<div class="checks" id="checks"></div>
+<button id="run">진단 결과 보기</button></section>
+<section id="result" class="hidden">
+<div class="card" style="text-align:center"><div id="who"></div><div class="score" id="score"></div><div class="grade" id="grade"></div><p class="sub" id="summary"></p><canvas id="radar" width="340" height="300"></canvas></div>
+<div class="card"><h2>6축 진단</h2><div id="axes"></div></div>
+<div class="card"><h2>강점</h2><ul id="strengths"></ul><h2>보완할 곳</h2><ul id="weak"></ul></div>
+<div class="card"><h2>실행 로드맵</h2><div class="tabs" id="tabs"></div><ul id="roadmap"></ul></div>
+<div class="card"><h2>영업 멘트 · 전달문</h2><pre id="script"></pre><button class="ghost" id="copy">진단 리포트 복사하기</button></div>
+</section>
+<p class="notice">브링키 · 강릉·영동권 소상공인 디지털·AI·SNS 교육 및 마케팅. 이 진단은 공개 정보 기준 참고용이며 실제 성과는 업종·지역·운영 방식에 따라 달라질 수 있습니다.</p>
+</main><script>
+const $=id=>document.getElementById(id);
+const checkItems=[["bio","소개글에 업종·지역·대표 메뉴/서비스가 있다"],["link","프로필에 예약·주문·문의 링크가 있다"],["highlight","하이라이트/고정 게시물이 정리돼 있다"],["pinned","대표 게시물 3개가 고정돼 있다"],["reply","댓글·DM에 답글을 달고 있다"],["location","위치 태그·지역 해시태그를 쓴다"],["cover","릴스 커버·첫 화면에 제목이 보인다"],["offer","가격·영업시간·예약 방법이 보인다"]];
+$("checks").innerHTML=checkItems.map(([k,t])=>`<label class="check"><input type="checkbox" id="c_${k}">${t}</label>`).join("");
+const clamp=v=>Math.max(0,Math.min(100,Math.round(v)));
+function diagnose(){
+ const f=+$("followers").value||0,p=+$("posts").value||0,p30=+$("posts30").value||0,r30=+$("reels30").value||0,like=+$("likes").value||0,com=+$("comments").value||0,last=+$("lastDays").value||0,cta=+$("cta").value;
+ const c=k=>$("c_"+k).checked?1:0;
+ const engage=f? (like+com*2)/f*100:0;
+ const axes={
+  "프로필":clamp(20+c("bio")*30+c("link")*25+c("highlight")*15+c("offer")*10),
+  "꾸준함":clamp(p30/12*70+(last<=3?30:last<=7?20:last<=14?10:0)),
+  "참여":clamp(engage*12+c("reply")*25+(com>=3?20:com>=1?10:0)),
+  "릴스·영상":clamp(r30/8*75+c("cover")*25),
+  "전환":clamp(c("link")*35+cta*30+c("offer")*20+c("pinned")*15),
+  "발견성":clamp(c("location")*35+c("bio")*25+Math.min(25,p/4)+Math.min(15,f/100))
+ };
+ const score=clamp(Object.values(axes).reduce((a,b)=>a+b,0)/6);
+ const grade=score>=85?"A · 잘 굴러가는 계정":score>=70?"B · 조금만 다듬으면 됩니다":score>=55?"C · 기본기 보완이 필요합니다":score>=40?"D · 손볼 곳이 많습니다":"E · 처음부터 다시 세팅합시다";
+ const sorted=Object.entries(axes).sort((a,b)=>b[1]-a[1]);
+ const strengths=sorted.slice(0,2).map(([k,v])=>`${k} ${v}점 — 지금 강점이니 유지하세요.`);
+ const weak=sorted.slice(-3).reverse().map(([k,v])=>`${k} ${v}점 — 가장 먼저 보완할 부분입니다.`);
+ const plans={
+  "긴급 · 이번 주":["소개글 첫 줄에 지역+업종+대표 메뉴/서비스를 적기","프로필 링크와 예약·문의 방법을 한 번에 보이게 정리","대표 게시물 3개 고정하기","최근 댓글·DM에 답글 달기"],
+  "단기 · 1개월":["주 3회 게시 루틴 만들기(릴스 1회 포함)","릴스 첫 3초에 궁금증이 생기는 제목 넣기","지역 해시태그와 위치 태그 고정 세트 만들기","고객 질문을 콘텐츠 소재로 모으기"],
+  "중기 · 3개월":["잘 되는 게시물 형식을 시리즈로 만들기","리뷰·후기 콘텐츠를 정기적으로 올리기","인스타·네이버·블로그를 연결해 문의 동선 만들기","월 1회 숫자 점검하고 소재 교체하기"],
+  "장기 · 6개월":["계절·행사 캘린더에 맞춘 캠페인 운영","단골 고객 커뮤니티와 재방문 장치 만들기","광고·제휴를 테스트하며 비용 대비 문의 측정","브랜드 톤과 디자인 템플릿 통일하기"]};
+ // 약한 축 맞춤 문장 앞에 추가
+ if(axes["릴스·영상"]<50)plans["긴급 · 이번 주"].unshift("릴스 1개부터 찍어 올리기 — 가게에서 가장 자신 있는 장면 15초");
+ if(axes["전환"]<50)plans["긴급 · 이번 주"].unshift("문의·예약으로 이어지는 링크와 문구를 프로필에 넣기");
+ if(axes["꾸준함"]<50)plans["단기 · 1개월"].unshift("게시 요일을 정해 달력에 고정하기");
+ const account=$("account").value||"계정",biz=$("biz").value,region=$("region").value;
+ $("who").textContent=`${$("platform").value} ${account} · ${region} ${biz}`;
+ $("score").textContent=score+"점";$("grade").textContent=grade;
+ $("summary").textContent=`팔로워 ${f.toLocaleString()}명 · 게시물 ${p}개 · 최근 30일 ${p30}개 게시 · 평균 반응 ${like+com}개 기준으로 진단했어요.`;
+ $("axes").innerHTML=Object.entries(axes).map(([k,v])=>`<div class="axis"><b><span>${k}</span><span>${v}점</span></b><div class="bar"><i style="width:${v}%"></i></div></div>`).join("");
+ $("strengths").innerHTML=strengths.map(x=>`<li>${x}</li>`).join("");
+ $("weak").innerHTML=weak.map(x=>`<li>${x}</li>`).join("");
+ const keys=Object.keys(plans);
+ $("tabs").innerHTML=keys.map((k,i)=>`<button data-k="${k}" class="${i?'off':''}">${k}</button>`).join("");
+ const show=k=>{$("roadmap").innerHTML=plans[k].map(x=>`<li>${x}</li>`).join("");document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("off",b.dataset.k!==k))};
+ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>show(b.dataset.k));show(keys[0]);
+ const report=`[브링키 SNS 진단] ${account} ${score}점 (${grade})\n강점: ${strengths.join(" ")}\n보완: ${weak.join(" ")}\n이번 주 할 일: ${plans[keys[0]].join(" / ")}\n\n사장님, 계정을 보니 ${sorted[0][0]}은(는) 좋은데 ${sorted.at(-1)[0]} 쪽이 아쉬워요. 이번 주에 ${plans[keys[0]][0]}부터 같이 정리하면 문의로 이어지는 흐름을 만들 수 있어요. 30분만 시간 내주시면 순서대로 보여드릴게요.\n\nDM 문구: 안녕하세요, ${region} ${biz} 계정 잘 보고 있어요. 프로필에서 한 가지만 바꾸면 문의가 더 쉬워질 것 같아 짧게 정리해 드릴까요?`;
+ $("script").textContent=report;
+ $("copy").onclick=async()=>{await navigator.clipboard.writeText(report);$("copy").textContent="복사했어요"};
+ drawRadar(axes);$("result").classList.remove("hidden");$("result").scrollIntoView({behavior:"smooth"});
+ localStorage.setItem("sns-diagnosis-last",JSON.stringify({account,score,at:new Date().toISOString()}));
+}
+function drawRadar(axes){const ctx=$("radar").getContext("2d"),cx=170,cy=150,R=105,vals=Object.values(axes),labels=Object.keys(axes);ctx.clearRect(0,0,340,300);
+ for(let ring=1;ring<=4;ring++){ctx.beginPath();vals.forEach((_,i)=>{const a=-Math.PI/2+i*Math.PI/3,x=cx+Math.cos(a)*R*ring/4,y=cy+Math.sin(a)*R*ring/4;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.strokeStyle="#444";ctx.stroke()}
+ ctx.beginPath();vals.forEach((v,i)=>{const a=-Math.PI/2+i*Math.PI/3,x=cx+Math.cos(a)*R*v/100,y=cy+Math.sin(a)*R*v/100;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.fillStyle="rgba(245,194,66,.35)";ctx.fill();ctx.strokeStyle="#F5C242";ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle="#FAF9F6";ctx.font="13px sans-serif";ctx.textAlign="center";labels.forEach((l,i)=>{const a=-Math.PI/2+i*Math.PI/3;ctx.fillText(l,cx+Math.cos(a)*(R+24),cy+Math.sin(a)*(R+18)+4)});}
+$("run").onclick=diagnose;
+</script></body></html>
